@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { downloadStatusPath, readDownloadStatus, startDownload } from '../data/download-job.ts';
 import type { RepositoryProvider } from '../data/provider.ts';
 import { UFS } from '../domain/codes.ts';
-import { countShape, filterShape, SORT_ORDERS, searchShape } from '../domain/filters.ts';
+import { cnpjCode, countShape, filterShape, SORT_ORDERS, searchShape } from '../domain/filters.ts';
 import type { ServerOptions } from './server.ts';
 
 const READ_ONLY = { readOnlyHint: true, openWorldHint: false } as const;
@@ -82,7 +82,7 @@ export function registerTools(
       description:
         'Mostra todos os dados de um estabelecimento pelo CNPJ, incluindo atividades secundárias.',
       inputSchema: {
-        cnpj: z.string().min(14).describe('CNPJ com ou sem pontuação.'),
+        cnpj: cnpjCode.describe('CNPJ com ou sem pontuação.'),
         ocultar_contatos_mei: searchShape.ocultar_contatos_mei,
       },
       annotations: READ_ONLY,

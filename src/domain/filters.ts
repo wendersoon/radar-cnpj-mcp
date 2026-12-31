@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { SIZE_CODES, STATUS_CODES, UFS } from './codes.ts';
-import { normalizeCnae } from './format.ts';
+import { normalizeCnae, normalizeCnpj } from './format.ts';
 
 const cnaeCode = z
   .string()
@@ -9,7 +9,23 @@ const cnaeCode = z
     message: 'CNAE deve ter de 2 a 7 dígitos, ex.: "4520-0/01", "4520001" ou "4520"',
   });
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use o formato AAAA-MM-DD');
+/** A CNPJ in any punctuation. Checks the format only, not the check digits. */
+export const cnpjCode = z
+  .string()
+  .transform(normalizeCnpj)
+  .refine((cnpj) => cnpj.length === 14, {
+    message: 'CNPJ deve ter 14 letras ou dígitos, com ou sem pontuação',
+  });
+
+const isoDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, { message: 'Use o formato AAAA-MM-DD', abort: true })
+  .refine(isCalendarDate, { message: 'Data inexistente no calendário' });
+
+function isCalendarDate(value: string): boolean {
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
 
 /** Filters shared by every query over establishments. */
 export const filterShape = {

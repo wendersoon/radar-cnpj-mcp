@@ -109,6 +109,16 @@ describe('MCP server', () => {
     expect(missing.isError).toBe(true);
   });
 
+  it('validates the CNPJ after removing its punctuation', async () => {
+    const text = async (cnpj: string) =>
+      JSON.stringify((await call('detalhar_empresa', { cnpj })).content);
+
+    expect(await text('..............')).toContain('14 letras ou dígitos');
+    expect(await text('00.000.000/0000')).toContain('14 letras ou dígitos');
+    expect(await text('00.000.000/0000-00')).toContain('não encontrado');
+    expect(await text('12.abc.345/01de-35')).toContain('não encontrado');
+  });
+
   it('exports only inside the export folder', async () => {
     const result = await call('exportar_csv', { cnaes: ['4520'], arquivo: 'oficinas.csv' });
     const { arquivo, linhas } = json(result) as { arquivo: string; linhas: number };

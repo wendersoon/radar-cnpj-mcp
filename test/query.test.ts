@@ -25,6 +25,14 @@ describe('buildWhere', () => {
     expect(params).toEqual(['02', '4520001', '47']);
   });
 
+  it('accepts only dates that exist in the calendar', () => {
+    expect(where({ aberta_apos: '2024-02-29' }).params).toContain('2024-02-29');
+    for (const date of ['2026-02-30', '2025-02-29', '2026-13-01', '2026-00-10', '30/01/2026']) {
+      expect(filterSchema.safeParse({ aberta_apos: date }).success).toBe(false);
+      expect(filterSchema.safeParse({ aberta_antes: date }).success).toBe(false);
+    }
+  });
+
   it('escapes LIKE wildcards in neighborhoods', () => {
     expect(where({ bairros: ['100%_centro'] }).params).toContain('%100\\%\\_CENTRO%');
   });
